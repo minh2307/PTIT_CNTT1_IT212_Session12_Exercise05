@@ -1,0 +1,47 @@
+================================================================================
+BÀI TẬP 05: REFACTOR VÀ HOÀN THIỆN HỆ THỐNG VỚI CLEAN CODE & DESIGN PATTERN
+DANH SÁCH PROMPT ĐÃ SỬ DỤNG TRÊN ANTIGRAVITY (AI ASSISTANT)
+================================================================================
+
+Dưới đây là chuỗi prompt được sử dụng để hướng dẫn AI đóng vai trò là một Lead Architect / Code Reviewer tiến hành đánh giá mã nguồn cũ, chỉ ra các nợ kỹ thuật (technical debt) và hướng dẫn refactor sang Clean Code chuẩn chỉnh.
+
+---
+
+### PROMPT 1: ĐÁNH GIÁ MÃ NGUỒN CŨ & PHÁT HIỆN CODE SMELLS (CODE REVIEW & TECHNICAL DEBT ANALYSIS)
+"Chào bạn, tôi muốn bạn đóng vai là một Lead Architect chuyên gia Code Review. Dưới đây là mã nguồn Controller và Service hiện tại của hệ thống eKYC (được cung cấp ở Bài 03). Mã nguồn này tuy chạy được nhưng đang gặp nhiều vấn đề thiết kế.
+
+Hãy phân tích và chỉ ra cụ thể:
+1. Các Code Smell (Mùi code) đang tồn tại.
+2. Các điểm vi phạm nguyên lý SOLID (đặc biệt là Single Responsibility Principle - SRP).
+3. Nợ kỹ thuật (Technical Debt) liên quan đến cơ chế xử lý lỗi (Exception Handling) và ghi nhận nhật ký hệ thống (Logging).
+
+Hãy viết báo cáo đánh giá này thật chi tiết bằng tiếng Việt để tôi có thể báo cáo lại cho đội ngũ phát triển."
+
+---
+
+### PROMPT 2: THỰC HIỆN REFACTOR - TÁCH BIỆT LOGIC & GLOBAL EXCEPTION HANDLING (CLEAN CODE REFACTORING)
+"Cảm ơn những nhận xét rất chính xác của bạn. Bây giờ, hãy giúp tôi thực hiện Refactor lại mã nguồn này theo các tiêu chuẩn Clean Code, SOLID và Spring Boot Best Practices:
+
+1. **Tách lớp Validation (JSR-380 / Bean Validation):**
+   - Đưa toàn bộ logic validation thô (như regex, empty check) ra khỏi Service. Hãy để tầng Controller kích hoạt tự động thông qua annotation `@Valid` đặt ở Request Body DTO.
+
+2. **Xây dựng Global Exception Handler:**
+   - Xóa bỏ toàn bộ các khối try-catch thủ công trong `EkycRegistrationController` để Controller chỉ tập trung làm nhiệm vụ Routing và Response.
+   - Tạo class `@RestControllerAdvice` tên là `GlobalExceptionHandler` để đánh chặn và gom toàn bộ lỗi về một cấu trúc trả về duy nhất.
+   - Định nghĩa DTO `ErrorResponse` chứa: `timestamp`, `status` (mã HTTP), `error` (loại lỗi), `message` (chi tiết lỗi), và danh sách `details` (nếu có lỗi validation nhiều trường cùng lúc).
+   - Thiết kế các Exception tự định nghĩa (Custom Business Exceptions) như `DuplicateResourceException` kế thừa từ một base class `EkycException` để phân biệt với lỗi hệ thống.
+
+3. **Tích hợp SLF4J Logging (Lombok @Slf4j hoặc LoggerFactory):**
+   - Sử dụng thư viện logging chuẩn để ghi log lại các thời điểm quan trọng: Khi nhận được yêu cầu đăng ký (INFO), khi xảy ra lỗi validation/trùng lặp (WARN), và khi đăng ký thành công (INFO). Thay thế hoàn toàn `System.out.println` bằng Log.
+
+Hãy viết chi tiết toàn bộ các file mã nguồn Java sau khi đã refactor thành công."
+
+---
+
+### PROMPT 3: LẬP BÁO CÁO CẢI TIẾN TRƯỚC VÀ SAU REFACTOR (IMPROVEMENT REPORT GENERATION)
+"Sau khi đã hoàn thành việc refactor, hãy lập một bảng báo cáo tóm tắt so sánh: 'Mã nguồn trước Refactor (Bài 03) vs Sau Refactor (Bài 05)' dưới định dạng Markdown.
+
+Báo cáo cần làm nổi bật:
+- Vấn đề cũ là gì?
+- Cách giải quyết mới ra sao?
+- Lợi ích thu được về mặt: Tính bảo trì (Maintainability), Tính kiểm thử (Testability), và Trải nghiệm người dùng (UX) khi gọi API lỗi."
